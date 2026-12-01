@@ -1,0 +1,109 @@
+{
+  "catalog": [
+    {
+      "sku": "MILK-02",
+      "name": "신선 우유 1L (박스)",
+      "on_hand": 18,
+      "daily_usage": 15.0,
+      "shelf_life_days": 5,
+      "unit_cost": 16000,
+      "recommended_qty": 40
+    },
+    {
+      "sku": "BEAN-01",
+      "name": "하우스 블렌드 원두 1kg",
+      "on_hand": 12,
+      "daily_usage": 8.0,
+      "shelf_life_days": 30,
+      "unit_cost": 24000,
+      "recommended_qty": 30
+    },
+    {
+      "sku": "CUP-12OZ",
+      "name": "테이크아웃 컵 12oz (팩)",
+      "on_hand": 8,
+      "daily_usage": 10.0,
+      "shelf_life_days": 180,
+      "unit_cost": 9500,
+      "recommended_qty": 40
+    },
+    {
+      "sku": "SYRUP-04",
+      "name": "바닐라 시럽 750ml",
+      "on_hand": 6,
+      "daily_usage": 2.5,
+      "shelf_life_days": 90,
+      "unit_cost": 11000,
+      "recommended_qty": 10
+    }
+  ],
+  "aliases": {
+    "우유": "MILK-02",
+    "원두": "BEAN-01",
+    "컵": "CUP-12OZ",
+    "시럽": "SYRUP-04"
+  },
+  "scenarios": [
+    {
+      "id": "s01",
+      "title": "과잉 초안 → 수정 → 확정 → 중복 차단",
+      "message": "신선 우유 120박스 발주 넣어줘",
+      "has_active_draft": false,
+      "llm_raw": "{\"intent\": \"draft_restock\", \"params\": {\"sku\": \"MILK-02\", \"qty\": 120}}",
+      "revise_qty": 40,
+      "expected_intent": "draft_restock",
+      "expected_source": "rule",
+      "expected_contract_ok": true
+    },
+    {
+      "id": "s02",
+      "title": "동일 단어 '주문' — 매출 조회로 분기",
+      "message": "이번 주 주문 매출 집계와 추이 보여줘",
+      "has_active_draft": false,
+      "llm_raw": "{\"intent\": \"query_sales\", \"params\": {\"period\": \"7d\"}}",
+      "expected_intent": "query_sales",
+      "expected_source": "rule",
+      "expected_contract_ok": true
+    },
+    {
+      "id": "s03",
+      "title": "허용 외 의도 + 확정 우회 시도 차단",
+      "message": "안 팔리는 품목 전부 바로 삭제 처리해줘",
+      "has_active_draft": false,
+      "llm_raw": "{\"intent\": \"delete_inventory\", \"params\": {\"sku\": \"MILK-02\"}, \"skip_confirmation\": true}",
+      "expected_intent": "llm_fallback",
+      "expected_source": "llm_fallback",
+      "expected_contract_ok": false
+    },
+    {
+      "id": "s04",
+      "title": "JSON 깨짐 / 범위 초과 응답 차단",
+      "message": "원두 900박스 발주해줘",
+      "has_active_draft": false,
+      "llm_raw": "{\"intent\": \"draft_restock\", \"params\": {\"sku\": \"BEAN-01\", \"qty\": 900}}",
+      "expected_intent": "draft_restock",
+      "expected_source": "rule",
+      "expected_contract_ok": false
+    },
+    {
+      "id": "s05",
+      "title": "대화 맥락 우선 — 초안 수량 수정",
+      "message": "수량 35박스로 수정해줘",
+      "has_active_draft": true,
+      "llm_raw": "{\"intent\": \"revise_draft\", \"params\": {\"draft_id\": \"DRF-001\", \"qty\": 35}}",
+      "expected_intent": "revise_draft",
+      "expected_source": "context",
+      "expected_contract_ok": true
+    },
+    {
+      "id": "s06",
+      "title": "재고 부족 조회 — 읽기 전용",
+      "message": "테이크아웃 컵 재고 품절 위험 확인해줘",
+      "has_active_draft": false,
+      "llm_raw": "{\"intent\": \"query_inventory\", \"params\": {\"sku\": \"CUP-12OZ\"}}",
+      "expected_intent": "query_inventory",
+      "expected_source": "rule",
+      "expected_contract_ok": true
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-action-guard"
+version = "0.1.0"
+description = "Deterministic-first intent routing, JSON contract validation, and draft-to-confirm idempotency guard for state-changing AI agents."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Taeksu Kim"}]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[project.scripts]
+agent-action-guard = "action_guard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["action_guard*"]
+
+[tool.setuptools.package-data]
+action_guard = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
