@@ -6,10 +6,10 @@
 <title>agent-action-guard</title>
 <style>
   :root {
-    --fg: #33291f; --muted: #75664f; --line: #d8ccb7; --soft: #ede4d3; --bg: #f6f0e4;
-    --bad: #cf222e; --good: #1a7f37; --accent: #4a3a2c;
-    --bad-tint: rgba(207, 34, 46, 0.10);
-    --good-tint: rgba(26, 127, 55, 0.10);
+    --fg: #111827; --muted: #6b7280; --line: #e5e7eb; --soft: #f6f7f9; --bg: #ffffff;
+    --bad: #dc2626; --good: #16a34a; --accent: #111827;
+    --bad-tint: rgba(220, 38, 38, 0.08);
+    --good-tint: rgba(22, 163, 74, 0.08);
     --sans: Pretendard, -apple-system, "Noto Sans KR", sans-serif;
     --mono: "DejaVu Sans Mono", ui-monospace, monospace;
   }
@@ -18,6 +18,7 @@
   body {
     display: flex; flex-direction: column;
     background: var(--bg); color: var(--fg);
+    border: 1px solid var(--line);
     font: 15px/1.4 var(--sans);
   }
   header { padding: 11px 26px 10px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; }
