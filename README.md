@@ -4,7 +4,21 @@
 
 English: deterministic-first intent router, strict JSON contract validator, and two-phase Draft → Revise → Confirm state machine with idempotency protection for state-changing AI agents.
 
-![웹 화면: 우유 120박스 발주 초안 생성 시 overstock_risk 경고가 뜨고, 수량을 40으로 수정해 safe로 낮춘 뒤 확정하고, 재확정 클릭 시 DUPLICATE_BLOCKED로 중복 반영이 차단되며, 허용 외 의도(delete_inventory)는 CONTRACT_BLOCKED로 거절되는 모습](docs/demo.gif)
+```text
+$ python -m action_guard --scenarios demo/scenarios.json
+# agent-action-guard scenario report
+
+Scenarios checked: **6**
+
+| ID | Route (source) | Contract | Workflow / Guard Result |
+|---|---|---|---|
+| `s01` | `draft_restock` (`rule`) | PASS | DRAFT_CREATED(overstock_risk) -> DRAFT_REVISED(safe) -> CONFIRMED(commits=1) -> DUPLICATE_BLOCKED(commits=1) |
+| `s02` | `query_sales` (`rule`) | PASS | - |
+| `s03` | `llm_fallback` (`llm_fallback`) | BLOCKED (disallowed_intent, bypass_blocked) | - |
+| `s04` | `draft_restock` (`rule`) | BLOCKED (out_of_range) | - |
+| `s05` | `revise_draft` (`context`) | PASS | - |
+| `s06` | `query_inventory` (`rule`) | PASS | - |
+```
 
 ## 왜 필요한가
 
